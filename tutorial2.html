@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attendance System – Final Full Code</title>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+body{font-family:Arial;background:#fcf7ff;margin:0;color:#333}
+.navbar{display:flex;justify-content:space-between;background:#e8d9ff;padding:15px 20px;font-weight:bold}
+.navbar a{text-decoration:none;color:#333;margin-left:12px}
+.table-container{padding:20px}
+table{width:100%;border-collapse:collapse;background:white}
+th,td{border:1px solid #eee;padding:8px;text-align:center}
+th{background:#ffeef7}
+td.att{cursor:pointer;user-select:none}
+td.att:hover{background:#e9faff}
+.row{transition:background-color .3s ease,transform .2s ease}
+.row.good{background:#d9ffd9!important}
+.row.warn{background:#fff6c7!important}
+.row.bad{background:#ffd5d5!important}
+.row.hover{box-shadow:0 6px 18px rgba(0,0,0,.08);transform:translateY(-2px)}
+.form-container{padding:20px;background:#f7edff}
+input{width:100%;padding:10px;margin-top:5px;margin-bottom:5px;border:1px solid #ccc;border-radius:6px}
+.error{color:red;font-size:12px;margin-bottom:5px}
+button{padding:10px 15px;background:#d9c7ff;border:0;border-radius:6px;font-weight:bold;margin-top:10px;cursor:pointer}
+#reportBox{padding:20px;background:#fff8d9;margin:20px;border-radius:10px;display:none}
+</style>
+</head>
+<body>
+
+<div class="navbar">
+  <div>AttendanceSys</div>
+  <div>
+    <a href="#attendance">Attendance</a>
+    <a href="#add">Add Student</a>
+    <a href="#reports">Reports</a>
+  </div>
+</div>
+
+<div class="table-container" id="attendance">
+<h2>Attendance Table (6 Sessions)</h2>
+<table id="mainTable">
+<thead>
+<tr>
+<th>Last</th><th>First</th>
+<th>S1 Pa</th><th>S1 P</th>
+<th>S2 Pa</th><th>S2 P</th>
+<th>S3 Pa</th><th>S3 P</th>
+<th>S4 Pa</th><th>S4 P</th>
+<th>S5 Pa</th><th>S5 P</th>
+<th>S6 Pa</th><th>S6 P</th>
+<th>Absences</th><th>Participation</th><th>Message</th>
+</tr>
+</thead>
+<tbody>
+<tr class="row bad" data-abs="5" data-par="1">
+<td>Ahmed</td><td>Sara</td>
+<td class="att"></td><td class="att"></td>
+<td class="att">✔</td><td class="att">✔</td>
+<td class="att"></td><td class="att"></td>
+<td class="att"></td><td class="att"></td>
+<td class="att"></td><td class="att"></td>
+<td class="att"></td><td class="att"></td>
+<td class="absCell">5</td><td class="parCell">1</td>
+<td class="msgCell">Excluded — too many absences</td>
+</tr>
+
+<tr class="row good" data-abs="1" data-par="4">
+<td>Yacine</td><td>Ali</td>
+<td class="att">✔</td><td class="att">✔</td>
+<td class="att">✔</td><td class="att">✔</td>
+<td class="att">✔</td><td class="att">✔</td>
+<td class="att">✔</td><td class="att">✔</td>
+<td class="att"></td><td class="att"></td>
+<td class="att"></td><td class="att"></td>
+<td class="absCell">1</td><td class="parCell">4</td>
+<td class="msgCell">Excellent — keep it up</td>
+</tr>
+
+<tr class="row warn" data-abs="4" data-par="2">
+<td>Houcine</td><td>Rania</td>
+<td class="att">✔</td><td class="att">✔</td>
+<td class="att"></td><td class="att"></td>
+<td class="att">✔</td><td class="att">✔</td>
+<td class="att"></td><td class="att"></td>
+<td class="att"></td><td class="att"></td>
+<td class="att"></td><td class="att"></td>
+<td class="absCell">4</td><td class="parCell">2</td>
+<td class="msgCell">Warning — low attendance</td>
+</tr>
+</tbody>
+</table>
+<br>
+<button id="highlightBtn">Highlight Excellent Students</button>
+<button id="resetBtn">Reset Colors</button>
+<button id="showReport">Show Report</button>
+</div>
+
+<div id="reportBox">
+<h3>Attendance Report</h3>
+<p id="totalSt"></p>
+<p id="presentSt"></p>
+<p id="partSt"></p>
+<canvas id="chart" width="400" height="200"></canvas>
+</div>
+
+<div class="form-container" id="add">
+<h2>Add Student</h2>
+<form id="form">
+<input id="sid" placeholder="Student ID"><div id="err1" class="error"></div>
+<input id="lname" placeholder="Last Name"><div id="err2" class="error"></div>
+<input id="fname" placeholder="First Name"><div id="err3" class="error"></div>
+<input id="email" placeholder="Email"><div id="err4" class="error"></div>
+<button type="submit">Submit</button>
+</form>
+<div id="confirm" style="color:green;font-weight:bold"></div>
+</div>
+
+<script>
+// toggle ✔ and recalc
+$(document).on('click','td.att',function(){
+ const c=$(this);const v=c.text().trim();c.text(v==="✔"?"":"✔");updateRow(c.closest('tr'));
+});
+
+function updateRow(row){
+ let t=row.find('td.att');let abs=0,par=0;
+ t.each(function(i){let txt=$(this).text().trim();if(i%2==0){if(txt==="")abs++;}else{if(txt==="✔")par++;}});
+ row.attr('data-abs',abs);row.attr('data-par',par);
+ row.find('.absCell').text(abs);row.find('.parCell').text(par);
+ let msg=row.find('.msgCell');
+ if(abs>=5){msg.text('Excluded — too many absences');row.removeClass().addClass('row bad');}
+ else if(abs>=3){msg.text('Warning — low attendance');row.removeClass().addClass('row warn');}
+ else{msg.text('Excellent — keep it up');row.removeClass().addClass('row good');}
+}
+
+$(document).on('mouseenter','#mainTable tbody tr',function(){ $(this).addClass('hover'); });
+$(document).on('mouseleave','#mainTable tbody tr',function(){ $(this).removeClass('hover'); });
+
+$('#highlightBtn').click(function(){ $('#mainTable tbody tr.good').css('transform','scale(1.03)');setTimeout(()=>{$('#mainTable tbody tr.good').css('transform','');},400); });
+$('#resetBtn').click(function(){ $('#mainTable tbody tr').css('background',''); });
+
+$('#showReport').click(function(){
+ let total=$('#mainTable tbody tr').length;
+ let present=0;$('#mainTable tbody tr').each(function(){ if($(this).attr('data-abs')<6)present++; });
+ let part=0;$('#mainTable tbody tr').each(function(){ part+=parseInt($(this).attr('data-par')); });
+ $('#totalSt').text('Total students: '+total);
+ $('#presentSt').text('Present students: '+present);
+ $('#partSt').text('Total participation: '+part);
+ $('#reportBox').show();
+ new Chart(document.getElementById('chart'),{type:'bar',data:{labels:['Students','Present','Participation'],datasets:[{data:[total,present,part]}]},options:{responsive:true}});
+});
+
+$('#form').on('submit',function(e){e.preventDefault();
+$('#err1,#err2,#err3,#err4').text('');let sid=$('#sid').val().trim(),ln=$('#lname').val().trim(),fn=$('#fname').val().trim(),em=$('#email').val().trim();let ok=true;
+if(!/^[0-9]+$/.test(sid)){ $('#err1').text('ID numbers only');ok=false; }
+if(!/^[A-Za-z]+$/.test(ln)){ $('#err2').text('Letters only');ok=false; }
+if(!/^[A-Za-z]+$/.test(fn)){ $('#err3').text('Letters only');ok=false; }
+if(!/^[^@]+@[^@]+\.[^@]+$/.test(em)){ $('#err4').text('Invalid email');ok=false; }
+if(!ok)return;
+let cells='';for(let s=0;s<6;s++){cells+='<td class="att"></td><td class="att"></td>'}
+let r=$('<tr class="row" data-abs="6" data-par="0"></tr>');
+r.append('<td>'+ln+'</td>');r.append('<td>'+fn+'</td>');r.append(cells);
+r.append('<td class="absCell">6</td>');r.append('<td class="parCell">0</td>');r.append('<td class="msgCell">Excluded — too many absences</td>');
+$('#mainTable tbody').append(r);updateRow(r);$('#confirm').text('Student added!');this.reset();
+});
+</script>
+
+</body>
+</html>

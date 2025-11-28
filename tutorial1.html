@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Tutorial 1 - Attendance System</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #faf4ff;
+        margin: 0;
+        padding: 0;
+    }
+
+    /* NAVBAR */
+    .navbar {
+        background: #e6d8ff;
+        padding: 15px;
+        display: flex;
+        justify-content: center;
+        gap: 30px;
+        font-size: 18px;
+        font-weight: bold;
+    }
+    .navbar a {
+        text-decoration: none;
+        color: #333;
+    }
+
+    h2 {
+        color: #444;
+        margin-top: 30px;
+        text-align: center;
+    }
+
+    /* TABLE */
+    table {
+        width: 90%;
+        margin: 20px auto;
+        border-collapse: collapse;
+        background: white;
+    }
+
+    th, td {
+        border: 1px solid #ddd;
+        padding: 10px;
+        text-align: center;
+    }
+
+    th {
+        background: #ffe6f2;
+    }
+
+    td.att {
+        cursor: pointer;
+        background: #fffaff;
+    }
+    td.att:hover {
+        background: #f0f7ff;
+    }
+
+    /* FORM */
+    .form-container {
+        width: 90%;
+        margin: 30px auto;
+        background: #f3e8ff;
+        padding: 20px;
+        border-radius: 10px;
+    }
+
+    input {
+        width: 95%;
+        padding: 10px;
+        margin-bottom: 15px;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+    }
+
+    button {
+        padding: 10px 20px;
+        background: #d7c3ff;
+        border: none;
+        border-radius: 6px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+    <a href="#home">Home</a>
+    <a href="#attendance">Attendance List</a>
+    <a href="#add">Add Student</a>
+    <a href="#reports">Reports</a>
+    <a href="#logout">Logout</a>
+</div>
+
+<!-- ATTENDANCE TABLE -->
+<h2 id="attendance">Student Attendance Table</h2>
+
+<table id="table">
+    <thead>
+        <tr>
+            <th>Student ID</th>
+            <th>Last Name</th>
+            <th>First Name</th>
+            <th>Course</th>
+            <th>Session Date</th>
+            <th>Present</th>
+            <th>Participated</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        <tr>
+            <td>001</td>
+            <td>Ahmed</td>
+            <td>Sara</td>
+            <td>Web Dev</td>
+            <td>2025-11-28</td>
+            <td class="att"></td>
+            <td class="att"></td>
+        </tr>
+
+        <tr>
+            <td>002</td>
+            <td>Yacine</td>
+            <td>Ali</td>
+            <td>Web Dev</td>
+            <td>2025-11-28</td>
+            <td class="att"></td>
+            <td class="att"></td>
+        </tr>
+    </tbody>
+</table>
+
+<!-- ADD STUDENT FORM -->
+<h2 id="add">Add Student</h2>
+
+<div class="form-container">
+    <form id="addForm">
+        <input type="text" id="sid" placeholder="Student ID" required>
+        <input type="text" id="lname" placeholder="Last Name" required>
+        <input type="text" id="fname" placeholder="First Name" required>
+        <input type="email" id="email" placeholder="Email" required>
+        <input type="date" id="date" required>
+        <button type="submit">Submit</button>
+    </form>
+</div>
+
+<script>
+// Make Present / Participated clickable ✔
+document.addEventListener("click", function(e) {
+    if (e.target.classList.contains("att")) {
+        e.target.textContent = (e.target.textContent === "✔") ? "" : "✔";
+    }
+});
+
+// Add Student functionality
+document.getElementById("addForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    let id = document.getElementById("sid").value;
+    let ln = document.getElementById("lname").value;
+    let fn = document.getElementById("fname").value;
+    let em = document.getElementById("email").value;
+    let dt = document.getElementById("date").value;
+
+    let table = document.getElementById("table").querySelector("tbody");
+
+    // create new row exactly like table structure
+    let row = document.createElement("tr");
+    row.innerHTML = `
+        <td>${id}</td>
+        <td>${ln}</td>
+        <td>${fn}</td>
+        <td>Web Dev</td>
+        <td>${dt}</td>
+        <td class="att"></td>
+        <td class="att"></td>
+    `;
+
+    table.appendChild(row);
+
+    this.reset();
+});
+</script>
+
+</body>
+</html>
